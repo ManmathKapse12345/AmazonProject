@@ -7,10 +7,15 @@ package eksweater.core;
 public record Child(String roll, Integer have, int need, boolean reusable) {
     public static final int SMALLEST = 20;
     public static final int LARGEST = 44;
+    private static final int LONGEST_ROLL = 12;
 
     public Child {
         if (roll == null || roll.isBlank()) {
             throw new IllegalArgumentException("Every child needs a roll number");
+        }
+        roll = roll.strip();
+        if (roll.length() > LONGEST_ROLL) {
+            throw new IllegalArgumentException("Use a roll number of at most " + LONGEST_ROLL + " characters, not a name");
         }
         checkSize(need);
         if (have != null && checkSize(have) >= need) {

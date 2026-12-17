@@ -1,0 +1,77 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Ek Sweater line API
+
+Parameters:
+  PageOrigins:
+    Type: CommaDelimitedList
+    Default: http://localhost:8080
+    Description: Web addresses allowed to call the API, separated by commas
+
+Resources:
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: !Ref PageOrigins
+        AllowMethods: [GET, POST, DELETE]
+        AllowHeaders: [content-type]
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 20
+        ThrottlingBurstLimit: 40
+
+  LineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: eksweater.ApiHandler::handleRequest
+      Runtime: java21
+      MemorySize: 1769 # one full processor
+      Timeout: 10
+      AutoPublishAlias: live # SnapStart works only on published versions
+      SnapStart:
+        ApplyOn: PublishedVersions
+      Environment:
+        Variables:
+          TABLE: !Ref LineTable
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt LineTable.Arn
+      Events:
+        Create:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /lines}
+        Show:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: "/lines/{token}"}
+        Start:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: "/lines/{token}/start"}
+        Receive:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: "/lines/{token}/receive"}
+        Skip:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: "/lines/{token}/skip"}
+        Delete:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: DELETE, Path: "/lines/{token}"}
+
+  LineTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: token, AttributeType: S}
+      KeySchema:
+        - {AttributeName: token, KeyType: HASH}
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"

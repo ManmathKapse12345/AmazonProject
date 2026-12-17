@@ -13,11 +13,25 @@ import java.util.stream.Collectors;
  * After each change the rest of the line is planned again from the sweaters in hand, keeping children already planned.
  */
 public final class Line {
+    private static final int MOST_CHILDREN = 500;
+    private static final int MOST_SWEATERS = 50;
+
     private Line() {
     }
 
     public static LineState draft(List<Child> children, int budget) {
-        Map<String, Status> status = children.stream().collect(Collectors.toMap(Child::roll, c -> Status.WAITING));
+        if (children.size() > MOST_CHILDREN) {
+            throw new IllegalArgumentException("A line can have at most " + MOST_CHILDREN + " children");
+        }
+        if (budget < 0 || budget > MOST_SWEATERS) {
+            throw new IllegalArgumentException("Sweaters to buy must be from 0 to " + MOST_SWEATERS);
+        }
+        Map<String, Status> status = new HashMap<>();
+        for (Child c : children) {
+            if (status.put(c.roll(), Status.WAITING) != null) {
+                throw new IllegalArgumentException("Roll " + c.roll() + " is in the list twice");
+            }
+        }
         Plan plan = ChainPlanner.plan(children, Map.of(), budget, Set.of());
         return new LineState(children, status, Map.of(), plan, Phase.PLANNING, 0);
     }
@@ -35,6 +49,9 @@ public final class Line {
                 inHand.put(Child.checkSize(size), count);
             }
         });
+        if (inHand.values().stream().mapToLong(Integer::longValue).sum() > MOST_SWEATERS) {
+            throw new IllegalArgumentException("A line can start with at most " + MOST_SWEATERS + " sweaters");
+        }
         return next(s, s.status(), inHand);
     }
 
