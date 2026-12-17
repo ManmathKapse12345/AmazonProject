@@ -1,0 +1,10 @@
+target/
+.aws-sam/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml
+.superpowers/
+samconfig.toml
