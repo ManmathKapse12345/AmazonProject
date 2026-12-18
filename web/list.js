@@ -54,18 +54,20 @@ export function parse(text) {
 }
 
 /**
- * What a careful teacher could do without the app: buy the biggest size still needed, then keep passing
- * to the child who gives back the biggest usable sweater. Takes the children sent to the planner.
+ * What a careful teacher could do without the app: buy the biggest size still needed, then keep passing to the
+ * child who gives back the biggest sweater someone is waiting for. If there is no such child, the line ends with
+ * a child who has none. Takes the children sent to the planner.
  */
 export function careful(children, budget) {
   const left = [...children];
   const gives = c => (c.reusable ? c.have : 0);
+  const rank = c => (c.have === null ? 1 : left.some(other => other.need === gives(c)) ? gives(c) : 0);
   let fitted = 0;
   let hadNone = 0;
   for (let i = 0; i < budget && left.length; i++) {
     let size = Math.max(...left.map(c => c.need));
     while (size) {
-      const next = left.filter(c => c.need === size).sort((a, b) => gives(b) - gives(a))[0];
+      const next = left.filter(c => c.need === size).sort((a, b) => rank(b) - rank(a))[0];
       if (!next) break;
       left.splice(left.indexOf(next), 1);
       fitted++;

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.ToIntBiFunction;
 import java.util.stream.IntStream;
 
 /**
@@ -78,9 +79,11 @@ public class Simulation {
             }
         }
         Day perfect = new Day(Set.of(), Set.of());
-        Comparator<Child> anyone = (a, b) -> 0; // the school is in random order already
-        Comparator<Child> noneFirst = Comparator.comparing(c -> c.have() == null);
-        Comparator<Child> careful = Comparator.comparingInt(Simulation::gives);
+        ToIntBiFunction<Child, List<Child>> anyone = (c, left) -> 0; // the school is in random order already
+        ToIntBiFunction<Child, List<Child>> noneFirst = (c, left) -> c.have() == null ? 1 : 0;
+        // Same as careful in web/list.js: the biggest old sweater someone waits for, else a child with none.
+        ToIntBiFunction<Child, List<Child>> careful = (c, left) -> c.have() == null ? 1
+                : left.stream().anyMatch(other -> other.need() == c.have()) ? c.have() : 0;
 
         List<Integer> forNone = school.stream().filter(c -> c.have() == null).limit(budget).map(Child::need).toList();
         List<Integer> random = byHand(school, budget, null, anyone, true, perfect).bought();
@@ -114,7 +117,8 @@ public class Simulation {
     }
 
     /** No app: each sweater goes to the best child of that size who is here, then theirs to the next. */
-    private static Result byHand(List<Child> school, int budget, List<Integer> bought, Comparator<Child> choice,
+    private static Result byHand(List<Child> school, int budget, List<Integer> bought,
+            ToIntBiFunction<Child, List<Child>> rank,
             boolean passDown, Day day) {
         List<Child> left = new ArrayList<>(school);
         List<Integer> sizes = new ArrayList<>();
@@ -125,7 +129,8 @@ public class Simulation {
             sizes.add(size);
             while (size != 0) {
                 int wanted = size;
-                Child child = left.stream().filter(c -> c.need() == wanted).max(choice).orElse(null);
+                Child child = left.stream().filter(c -> c.need() == wanted)
+                        .max(Comparator.comparingInt(c -> rank.applyAsInt(c, left))).orElse(null);
                 if (child == null) {
                     break;
                 }
