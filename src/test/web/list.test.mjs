@@ -67,3 +67,9 @@ test('careful rule: a torn sweater is not passed on', () => {
     { roll: '2', have: 32, need: 36, reusable: true },
   ], 1), { fitted: 1, hadNone: 0 });
 });
+
+test('careful rule: when nobody needs the old sweater, the new one goes to a child with none', () => {
+  // 40 to roll 1, then the 36 to roll 3, because nobody is waiting for roll 2's 22
+  const school = toSend([child('1', 36, 40), child('2', 22, 36), child('3', null, 36)]);
+  assert.deepEqual(careful(school, 1), { fitted: 2, hadNone: 1 });
+});

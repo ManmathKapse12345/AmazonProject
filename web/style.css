@@ -227,7 +227,7 @@ tbody td { font-size: 1.5rem; font-weight: 800; }
 #giveHi { margin-top: .6rem; }
 #end > p { margin-top: .75rem; }
 #answers { display: grid; gap: .6rem; padding-top: 1rem; }
-#answers span { display: block; font-size: 1.05rem; font-weight: 600; }
+#answers span, #share span { display: block; font-size: 1.05rem; font-weight: 600; }
 #answers button { max-width: 34rem; padding-inline: 1rem; font-size: 1.25rem; line-height: 1.25; }
 #answers #done { font-size: 1.6rem; }
 #late h2 { padding-top: 1.25rem; }
@@ -242,7 +242,7 @@ tbody td { font-size: 1.5rem; font-weight: 800; }
 
 /* ---- Slips, only on paper: two across and five down on A4, in greys to save ink ---- */
 .slips { display: none; }
-#print { margin-top: 1.5rem; font-size: 1.15rem; }
+#share, #print { margin-top: 1.5rem; font-size: 1.15rem; }
 @page { size: A4; margin: 10mm; }
 @media print {
   body:has(.slip) { display: block; background: none; color: #000; font-size: 10pt; line-height: 1.25; }

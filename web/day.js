@@ -31,7 +31,7 @@ function show(handover) {
   now = handover;
   shownAt = Date.now();
   $('start').hidden = true;
-  $('now').hidden = $('answers').hidden = !now;
+  $('now').hidden = $('answers').hidden = $('share').hidden = !now;
   $('end').hidden = !!now;
 
   const waiting = late(line).filter(h => h.roll !== now?.roll);
@@ -98,8 +98,8 @@ async function send(name, body, message) {
 const answer = (id, action) => $(id).addEventListener('click', () => Date.now() - shownAt > 700 && action(now.roll));
 
 answer('done', roll => send('receive', { roll, oldSweaterUsable: true }, `Roll ${roll} is done.`));
-answer('torn', roll => send('receive', { roll, oldSweaterUsable: false }, `Roll ${roll}'s old one is torn. Line worked out again:`));
-answer('absent', roll => send('skip', { roll }, `Roll ${roll} is absent. Line worked out again:`));
+answer('torn', roll => send('receive', { roll, oldSweaterUsable: false }, `Roll ${roll} is done, with no old one to pass on. Line worked out again:`));
+answer('absent', roll => send('skip', { roll }, `Roll ${roll} is skipped. Line worked out again:`));
 
 $('start').addEventListener('submit', e => {
   e.preventDefault();
@@ -120,6 +120,19 @@ $('start').addEventListener('submit', e => {
 });
 
 $('print').addEventListener('click', () => print());
+
+$('share').addEventListener('click', async () => {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Ek Sweater: line day', url: location.href });
+    } else {
+      await navigator.clipboard.writeText(location.href);
+      $('said').textContent = 'Link copied. Open it on the second phone.';
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') $('said').textContent = 'The link could not be shared. Copy the address of this page instead.';
+  }
+});
 
 addEventListener('hashchange', () => location.reload()); // a link to another line
 

@@ -204,13 +204,14 @@ function showPlan({ buy, chains, fitted, hadNone }, sent, budget) {
   $('oursNone').textContent = hadNone;
   $('theirs').textContent = rule.fitted;
   $('theirsNone').textContent = rule.hadNone;
-  const missed = hadNone - rule.hadNone;
-  $('verdict').textContent = [
-    rule.fitted > fitted && `Buying the biggest sizes fits ${rule.fitted - fitted} more.`,
-    missed > 0
-      ? `It would miss ${many(missed, 'child', 'children')} with no sweater, who ${missed === 1 ? 'comes' : 'come'} first here.`
-      : 'For this list, buying the biggest sizes reaches just as many children with no sweater.',
-  ].filter(Boolean).join(' ');
+  $('direct').textContent = Math.min(budget, sent.length);
+  $('directNone').textContent = Math.min(budget, none);
+  const reached = hadNone - rule.hadNone; // never below 0, because the planner puts these children first
+  const more = fitted - rule.fitted;
+  $('verdict').textContent = reached || more
+    ? `Compared with careful planning by hand, this plan reaches ${reached ? many(reached, 'more child', 'more children') : 'as many children'}`
+      + ` with no sweater and fits ${more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'}` : 'as many'} in all.`
+    : 'Careful planning by hand would do as well on this list. The app helps when someone is absent or a sweater is torn.';
   $('plan').hidden = false;
 }
 
