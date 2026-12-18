@@ -70,15 +70,11 @@ test('whoever the last sweater was taken back for is called next, even if the pl
   assert.equal(nextStep({ ...line, plan: { chains: [] } }, '9'), null);
 });
 
-test('the instruction gives the new sweater first and only then takes the old one back', () => {
-  assert.deepEqual(instruction({ roll: '14', gets: 36, gives: 24, to: '8' }).en,
-    ['Roll 14 gets the 36.', 'Then take back their 24 for Roll 8.']);
-});
-
-test('a child who had none gets the same words as a child whose old sweater nobody needs', () => {
-  const hadNone = instruction({ roll: '8', gets: 24, gives: null, to: null });
-  const notNeeded = instruction({ roll: '8', gets: 24, gives: 22, to: null });
-  assert.deepEqual(hadNone, notNeeded);
+test('every child gets the same words, so the screen never shows who had none', () => {
+  const hadNone = { roll: '8', gets: 24, gives: null, to: null };
+  const handsOneOver = { roll: '8', gets: 24, gives: 22, to: '31' };
+  assert.deepEqual(instruction(hadNone), instruction(handsOneOver));
+  assert.deepEqual(instruction(hadNone).en, ['Roll 8 gets the 24.', 'Then take their old one, if any.']);
 });
 
 test('a child marked absent can still be served while their size is in hand', () => {

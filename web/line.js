@@ -26,18 +26,12 @@ export const late = ({ children, status, inHand }) => children
   .map(c => ({ roll: c.roll, gets: c.need, gives: c.reusable ? c.have : null, to: null }));
 
 /**
- * What the teacher says, in English and Hindi. A child who had no sweater must get the same words
- * as a child whose old sweater nobody needs, because other children can see this screen.
+ * What the teacher says, in English and Hindi. Other children can see this screen, so the words are
+ * the same for everyone: with few sweaters, only children who had none have nothing to hand over.
  */
-export const instruction = ({ roll, gets, gives, to }) => ({
-  en: [
-    `Roll ${roll} gets the ${gets}.`,
-    to ? `Then take back their ${gives} for Roll ${to}.` : 'Keep any old one as a spare.',
-  ],
-  hi: [
-    `रोल ${roll} को ${gets} नंबर का स्वेटर दें।`,
-    to ? `फिर उनका पुराना ${gives} लें। वह रोल ${to} के लिए है।` : 'अगर वे पुराना स्वेटर दें, तो उसे अलग रखें।',
-  ],
+export const instruction = ({ roll, gets }) => ({
+  en: [`Roll ${roll} gets the ${gets}.`, 'Then take their old one, if any.'],
+  hi: [`रोल ${roll} को ${gets} नंबर का स्वेटर दें।`, 'फिर उनका पुराना स्वेटर लें, अगर हो।'],
 });
 
 /**
