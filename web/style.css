@@ -1,0 +1,136 @@
+/* A government-school verandah: distempered wall, painted slogan, turmeric dado, red-oxide floor. */
+:root {
+  --wall: #d9e9ec;
+  --dado: #f0b22e;
+  --floor: #8a2c22;
+  --paint: #1c3a86;
+  --wool: #0e5a43;
+  --cloth: #fbfdff;
+  --ink: #23120d;
+  --w: min(30vw, 21svh, 14rem); /* width of the tallest child's drawing */
+  --feet: 3.6rem;               /* floor below the feet, where the labels are */
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--wall);
+  color: var(--paint);
+  font: 500 1.125rem/1.45 'Anek Devanagari', 'Nirmala UI', system-ui, sans-serif;
+}
+
+header, h1, .sample, .floor > * {
+  width: min(100% - 2rem, 60rem);
+  margin-inline: auto;
+}
+
+header { padding-block: 1rem .25rem; font-weight: 700; }
+header span { margin-right: .4rem; }
+
+main { flex: 1; display: flex; flex-direction: column; }
+
+h1 {
+  flex: 1;
+  padding-block: .25rem 1.5rem;
+  font-size: clamp(2.1rem, 9.6vw, 4.6rem);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 1;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+h1 span { white-space: nowrap; }
+
+.sample { margin-bottom: .75rem; font-size: 1rem; }
+
+#children {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  list-style: none;
+  padding: 0;
+  background: linear-gradient(to top,
+    var(--floor) calc(var(--feet) + .35rem),
+    var(--paint) 0 calc(var(--feet) + .8rem),
+    var(--dado) 0 calc(var(--feet) + var(--w) * .98),
+    var(--paint) 0 calc(var(--feet) + var(--w) * .98 + .3rem),
+    transparent 0);
+}
+
+#children li {
+  width: calc(var(--w) * var(--f) * .78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--cloth);
+  font-size: .95rem;
+  font-stretch: 80%;
+  line-height: 1.2;
+}
+
+#children svg { width: calc(var(--w) * var(--f)); display: block; }
+#children p { height: var(--feet); padding-top: .5rem; white-space: nowrap; }
+#children strong { display: block; }
+
+.wool { fill: var(--wool); }
+.body { fill: url(#knit); }
+.sleeves { fill: none; stroke: var(--wool); stroke-width: 14; stroke-linecap: round; }
+.stripe { fill: none; stroke: var(--dado); stroke-width: 2.6; }
+.sweater text {
+  fill: var(--cloth);
+  stroke: var(--wool);
+  stroke-width: 5;
+  paint-order: stroke;
+  font-size: 22px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.limb { fill: none; stroke-width: 10.5; stroke-linecap: round; }
+.shirt { fill: var(--cloth); }
+.shirtsleeves { fill: none; stroke: var(--cloth); stroke-width: 12; stroke-linecap: round; }
+.uniform { fill: #3b4560; }
+.socks { fill: none; stroke: var(--cloth); stroke-width: 11; }
+.shoes, .hair { fill: #1d1513; }
+.ribbon { fill: #c8312b; }
+.face { fill: none; stroke: #1d1513; stroke-width: 2.6; stroke-linecap: round; }
+
+.loose { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.loose svg { display: block; overflow: visible; }
+
+.floor { flex: 1; padding-bottom: 2rem; background: var(--floor); color: var(--cloth); }
+#status { min-height: 5.8em; padding-block: .5rem; text-wrap: pretty; }
+
+button {
+  display: block;
+  min-height: 3.5rem;
+  padding: .5rem 1.75rem;
+  border: 0;
+  border-radius: .4rem;
+  background: var(--dado);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+button:hover { background: #ffc94f; }
+button[aria-disabled] { opacity: .6; cursor: progress; }
+button:focus-visible { outline: 3px solid var(--cloth); outline-offset: 3px; }
+
+#steps { padding-left: 1.4rem; }
+#steps:not(:empty) { margin-top: 1.5rem; }
+.note { margin-top: 1.5rem; }
+
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.defs { position: absolute; width: 0; height: 0; }
+
+@media (min-width: 45rem) {
+  h1 { flex: none; }
+  #status { min-height: 3.6em; }
+  .floor > button { width: fit-content; margin-inline: max(1rem, (100% - 60rem) / 2) auto; }
+}
