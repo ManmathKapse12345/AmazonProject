@@ -13,3 +13,7 @@ export const sweater = size => `
   <path class="body" d="M31 55 42 51 50 67 58 51 69 55 73 116H27Z"/>
   <path class="stripe" d="M41 50 50 67 59 50M27 110H73"/>
   <text x="50" y="97">${size}</text>`;
+
+/** A sweater on its own, width in rem for a size 40. */
+export const drawn = (size, width) => `<svg viewBox="14 46 72 74" style="width:${width * scale(size)}rem" aria-hidden="true">
+  <g class="sweater">${sweater(size)}</g></svg>`;

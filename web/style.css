@@ -211,6 +211,28 @@ tbody td { font-size: 1.5rem; font-weight: 800; }
 .floor > p { padding-right: max(0rem, min(100%, 60rem) - 38rem); }
 #plan > p { max-width: 38rem; }
 
+/* Line day: one sweater on the washing line, one instruction, three big answers. */
+#bought { grid-template-columns: repeat(5, 1fr); }
+#bought label { display: grid; font-weight: 700; text-align: center; }
+#bought input { width: 100%; padding-inline: .25rem; text-align: center; }
+#start button { margin-top: 1.25rem; }
+/* Two lines are kept for the message, so the buttons never move under the teacher's thumb. */
+.day { padding-bottom: 1rem; }
+.day #said { min-height: calc(2.9em + .8rem); }
+#hanging { height: 9.1rem; margin-top: .25rem; border-top: 4px solid var(--dado); }
+#hanging svg { display: block; margin-inline: auto; }
+#give { padding-top: .25rem; }
+#take { margin-top: .4rem; font-size: 1.35rem; font-weight: 700; line-height: 1.25; }
+#giveHi { margin-top: .6rem; }
+#end > p { margin-top: .75rem; }
+#answers { display: grid; gap: .6rem; padding-top: 1rem; }
+#answers span { display: block; font-size: 1.05rem; font-weight: 600; }
+#answers button { max-width: 34rem; padding-inline: 1rem; font-size: 1.25rem; line-height: 1.25; }
+#answers #done { font-size: 1.6rem; }
+#late h2 { padding-top: 1.25rem; }
+#lateRolls { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+#today { width: fit-content; margin-inline: max(1rem, (100% - 60rem) / 2) auto; text-decoration: none; }
+
 @media (min-width: 45rem) {
   h1 { flex: none; }
   #status { min-height: 3.6em; }

@@ -1,7 +1,7 @@
 // Run: node --test "src/test/web/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handovers, say } from '../../../web/line.js';
+import { handovers, instruction, late, nextStep, say } from '../../../web/line.js';
 
 const line = {
   children: [
@@ -36,4 +36,51 @@ test('the sentence never says that a child had no sweater', () => {
 
 test('an empty plan has no handovers', () => {
   assert.deepEqual(handovers({ children: [], plan: { chains: [] } }), []);
+});
+
+// ---- Line day ----
+
+const day = {
+  children: [
+    { roll: '52', have: 36, need: 40, reusable: true },
+    { roll: '14', have: 24, need: 36, reusable: true },
+    { roll: '8', have: null, need: 24, reusable: false },
+    { roll: '9', have: 22, need: 24, reusable: true },
+    { roll: '30', have: 34, need: 38, reusable: true },
+    { roll: '31', have: 34, need: 36, reusable: true },
+  ],
+  status: { 52: 'DONE', 14: 'WAITING', 8: 'WAITING', 9: 'WAITING', 30: 'SKIPPED', 31: 'SKIPPED' },
+  inHand: { 38: 1, 24: 1 },
+  plan: { chains: [{ startSize: 38, bought: false, rolls: ['14', '8'] }, { startSize: 24, bought: false, rolls: ['9'] }] },
+};
+
+test('whoever the last sweater was taken back for is called next, even if the planner swapped equal sizes', () => {
+  // Seen on the live API: roll 28 gave back a 36 "for Roll 9", then the planner sent that 36 to roll 13
+  // and had roll 9 wait for roll 44's 36. Both are a 36, so roll 9 can still be next.
+  const child = (roll, have, need) => ({ roll, have, need, reusable: true });
+  const line = {
+    children: [child('44', 36, 38), child('9', 34, 36), child('13', 34, 36)],
+    inHand: { 38: 1, 36: 1 },
+    plan: { chains: [{ startSize: 38, bought: false, rolls: ['44', '9'] }, { startSize: 36, bought: false, rolls: ['13'] }] },
+  };
+  assert.equal(nextStep(line, '9').roll, '9');
+  assert.equal(nextStep(line, null).roll, '44', 'nobody is waiting for a sweater just taken back');
+  assert.equal(nextStep(line, '77').roll, '44', 'that child is no longer in the plan');
+  assert.equal(nextStep({ ...line, inHand: { 38: 1 } }, '9').roll, '44', 'their size is not in hand');
+  assert.equal(nextStep({ ...line, plan: { chains: [] } }, '9'), null);
+});
+
+test('the instruction gives the new sweater first and only then takes the old one back', () => {
+  assert.deepEqual(instruction({ roll: '14', gets: 36, gives: 24, to: '8' }).en,
+    ['Roll 14 gets the 36.', 'Then take back their 24 for Roll 8.']);
+});
+
+test('a child who had none gets the same words as a child whose old sweater nobody needs', () => {
+  const hadNone = instruction({ roll: '8', gets: 24, gives: null, to: null });
+  const notNeeded = instruction({ roll: '8', gets: 24, gives: 22, to: null });
+  assert.deepEqual(hadNone, notNeeded);
+});
+
+test('a child marked absent can still be served while their size is in hand', () => {
+  assert.deepEqual(late(day), [{ roll: '30', gets: 38, gives: 34, to: null }]); // roll 31 needs a 36, not in hand
 });

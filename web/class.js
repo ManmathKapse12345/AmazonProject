@@ -1,6 +1,6 @@
-import { createLine, deleteLine, wake } from './api.js';
+import { createLine, deleteLine, getLine, wake } from './api.js';
 import { SIZES, add, careful, fits, nextRoll, parse, toSend } from './list.js';
-import { scale, sweater } from './sweater.js';
+import { drawn } from './sweater.js';
 
 const $ = id => document.getElementById(id);
 const STORE = 'ek-sweater-list';
@@ -39,6 +39,8 @@ function show() {
   const { children, sample, token } = state;
   const none = children.filter(c => c.have === null).length;
   const small = toSend(children).length - none;
+  $('today').hidden = !token;
+  $('today').href = `day.html#${token}`; // after the #, so it is never sent to a web server
   $('listed').hidden = !children.length && !token; // an online copy must always be deletable
   $('sample').hidden = !sample;
   $('fill').hidden = children.length > 0;
@@ -61,7 +63,7 @@ function show() {
 function change(children, message, sample = state.sample && children.length > 0) {
   save({ children, sample });
   $('plan').hidden = true;
-  $('status').textContent = '';
+  $('status').textContent = state.token ? 'The list has changed. Tap Show what to buy to plan it again.' : '';
   $('said').textContent = message;
   show();
 }
@@ -166,9 +168,6 @@ $('delete').addEventListener('click', async () => {
 
 // ---- What to buy ----
 
-const drawn = (size, width) => `<svg viewBox="14 46 72 74" style="width:${width * scale(size)}rem" aria-hidden="true">
-  <g class="sweater">${sweater(size)}</g></svg>`;
-
 function chain({ startSize, rolls }) {
   const children = new Map(state.children.map(c => [c.roll, c]));
   const figure = make('figure', '', { className: 'chain' });
@@ -188,7 +187,7 @@ function showPlan({ buy, chains, fitted, hadNone }, sent, budget) {
   const none = sent.filter(c => c.have === null).length;
   const rule = careful(sent, budget);
   $('status').textContent = [
-    `Buy ${many(buy.length, 'sweater', 'sweaters')}. ${many(fitted, 'child gets', 'children get')} one that fits, and ${hadNone} of them had none.`,
+    `Buy ${many(buy.length, 'sweater', 'sweaters')}. ${many(fitted, 'child gets', 'children get')} one that fits${hadNone ? `, and ${hadNone} of them had none` : ''}.`,
     none > hadNone && `${many(none - hadNone, 'child', 'children')} with none will still be waiting.`,
     buy.length < budget && `You do not need the other ${budget - buy.length}.`,
   ].filter(Boolean).join(' ');
@@ -240,6 +239,15 @@ $('buy').addEventListener('submit', async e => {
   const list = state.children;
   try {
     if (state.token) {
+      const old = await getLine(state.token).catch(e => {
+        if (e.status === 404) return null; // already gone
+        throw e;
+      });
+      if (old?.line.phase === 'LINE_DAY'
+          && !confirm('Line day has started. A new plan deletes its progress. Make a new plan?')) {
+        $('status').textContent = 'Nothing changed. Your line day is still there.';
+        return;
+      }
       await deleteLine(state.token); // one online copy at a time, so Delete this list can remove it
       save({ token: null });
     }
