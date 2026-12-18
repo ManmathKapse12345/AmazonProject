@@ -63,6 +63,10 @@ public final class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, A
     @Override
     public APIGatewayV2HTTPResponse handleRequest(APIGatewayV2HTTPEvent event, Context context) {
         String token = event.getPathParameters() == null ? null : event.getPathParameters().get("token");
+        // DynamoDB throws on an empty or very long key. Other wrong tokens still go to it: wake() in web/api.js needs that.
+        if (token != null && (token.isEmpty() || token.length() > 64)) {
+            return notFound();
+        }
         try {
             return switch (event.getRouteKey()) {
                 case "POST /lines" -> create(read(event, Create.class));
@@ -129,7 +133,11 @@ public final class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, A
     private APIGatewayV2HTTPResponse current(int status, String error, String token) {
         return store.load(token)
                 .map(line -> reply(status, new Reply(error, null, line)))
-                .orElseGet(() -> reply(404, new Reply("This line was deleted or never existed", null, null)));
+                .orElseGet(ApiHandler::notFound);
+    }
+
+    private static APIGatewayV2HTTPResponse notFound() {
+        return reply(404, new Reply("This line was deleted or never existed", null, null));
     }
 
     private static <T> T read(APIGatewayV2HTTPEvent event, Class<T> type) {

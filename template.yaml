@@ -27,6 +27,8 @@ Resources:
       Handler: eksweater.ApiHandler::handleRequest
       Runtime: java21
       MemorySize: 1769 # one full processor
+      LoggingConfig:
+        LogGroup: !Ref LineLogs
       Timeout: 10
       AutoPublishAlias: live # SnapStart works only on published versions
       SnapStart:
@@ -59,6 +61,11 @@ Resources:
         Delete:
           Type: HttpApi
           Properties: {ApiId: !Ref Api, Method: DELETE, Path: "/lines/{token}"}
+
+  LineLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 30
 
   LineTable:
     Type: AWS::DynamoDB::Table

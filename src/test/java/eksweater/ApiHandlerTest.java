@@ -118,6 +118,16 @@ class ApiHandlerTest {
         send(404, "GET /elsewhere", null, null);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, 3000})
+    void tokenTheDatabaseRefusesIsNotFound(int length) {
+        String token = "a".repeat(length);
+
+        send(404, "GET /lines/{token}", token, null);
+        send(404, "DELETE /lines/{token}", token, null);
+        send(404, "POST /lines/{token}/receive", token, receive("1", 0));
+    }
+
     @Test
     void unknownRollIsRefused() {
         String token = started(1);
@@ -235,6 +245,7 @@ class ApiHandlerTest {
 
         @Override
         public Optional<LineState> load(String token) {
+            refuseLikeDynamo(token);
             return Optional.ofNullable(lines.get(token));
         }
 
@@ -253,7 +264,14 @@ class ApiHandlerTest {
 
         @Override
         public void delete(String token) {
+            refuseLikeDynamo(token);
             lines.remove(token);
+        }
+
+        private static void refuseLikeDynamo(String token) {
+            if (token.isEmpty() || token.getBytes(StandardCharsets.UTF_8).length > 2048) {
+                throw new IllegalStateException("DynamoDB refuses this key");
+            }
         }
     }
 }

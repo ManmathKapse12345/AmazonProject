@@ -121,6 +121,7 @@ button, .button {
   font-weight: 800;
   cursor: pointer;
 }
+a.button { display: grid; place-content: center; } /* a link does not centre its text the way a button does */
 button:hover { background: #ffc94f; }
 .quiet { background: none; border: 2px solid; color: inherit; text-align: center; text-decoration: none; }
 .quiet:hover { background: #0001; }

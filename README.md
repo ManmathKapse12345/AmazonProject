@@ -110,7 +110,7 @@ This needs the AWS CLI, the SAM CLI and an AWS profile. We have done it only in 
 
 ## Tests
 
-There are 65 Java tests and 16 page tests. On 18 December 2026, all 16 page tests and 57 Java tests passed on a fresh copy of this repository. The other 8 need DynamoDB Local. They last passed on 17 December, on the same Java code.
+There are 67 Java tests and 16 page tests. On 18 December 2026, all 16 page tests and 59 Java tests passed on a fresh copy of this repository. The other 8 need DynamoDB Local. They last passed on 17 December. The only Java change since then is that an empty or very long link now gets "not found" instead of an error.
 
 They include 20 threads saving the same line at once, where exactly one must succeed.
 
