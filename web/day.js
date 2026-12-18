@@ -1,5 +1,5 @@
 import { getLine, step } from './api.js';
-import { instruction, late, nextStep } from './line.js';
+import { instruction, late, nextStep, slips } from './line.js';
 import { SIZES } from './list.js';
 import { drawn } from './sweater.js';
 
@@ -46,6 +46,15 @@ function show(handover) {
     });
     return button;
   }));
+
+  $('slips').replaceChildren(...slips(line).map(({ roll, size }) => {
+    const slip = $('slip').content.cloneNode(true);
+    slip.querySelector('.size').innerHTML = drawn(size, 6);
+    slip.querySelector('.roll').textContent = roll;
+    slip.querySelectorAll('.number').forEach(e => { e.textContent = size; });
+    return slip;
+  }));
+  $('print').hidden = !$('slips').children.length;
 
   if (now) {
     const { en, hi } = instruction(now);
@@ -109,6 +118,8 @@ $('start').addEventListener('submit', e => {
   }
   send('start', { bought }, 'Line day has started.');
 });
+
+$('print').addEventListener('click', () => print());
 
 addEventListener('hashchange', () => location.reload()); // a link to another line
 

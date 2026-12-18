@@ -29,6 +29,7 @@
           <legend>How many of each size</legend>
         </fieldset>
         <button>Start line day</button>
+        <p class="note">Want to print a slip for each child? Start a day early. The print button is at the bottom of the next screen.</p>
       </form>
 
       <div id="now" hidden>
@@ -60,9 +61,23 @@
         <p>You are holding a sweater in their size. Tap if they are here now.</p>
         <div id="lateRolls"></div>
       </div>
+      <button id="print" class="quiet" type="button" hidden>Print slips for the children</button>
       <p class="note"><a href="class.html">Back to your class list</a></p>
     </section>
   </main>
+
+  <section id="slips" class="slips"></section>
+  <template id="slip">
+    <article class="slip">
+      <div class="size"></div>
+      <div>
+        <h2>Roll <span lang="hi">रोल</span> <span class="roll"></span></h2>
+        <p>You get a school sweater, size <span class="number"></span>. <span lang="hi">आपको <span class="number"></span> नंबर का स्कूल स्वेटर मिलेगा।</span></p>
+        <p>Wash it before you wear it. <span lang="hi">पहनने से पहले इसे धो लें।</span></p>
+        <p>Bring your old one, if you have one. Give it only after you get yours. <span lang="hi">पुराना स्वेटर हो तो साथ लाएँ। अपना स्वेटर मिलने के बाद ही उसे दें।</span></p>
+      </div>
+    </article>
+  </template>
   <noscript>Ek Sweater needs JavaScript to run a line.</noscript>
 </body>
 </html>

@@ -238,3 +238,31 @@ tbody td { font-size: 1.5rem; font-weight: 800; }
   #status { min-height: 3.6em; }
   .pair > * { flex: none; padding-inline: 1.75rem; }
 }
+
+/* ---- Slips, only on paper: two across and five down on A4, in greys to save ink ---- */
+.slips { display: none; }
+#print { margin-top: 1.5rem; font-size: 1.15rem; }
+@page { size: A4; margin: 10mm; }
+@media print {
+  body:has(.slip) { display: block; background: none; color: #000; font-size: 10pt; line-height: 1.25; }
+  body:has(.slip) > :not(.slips) { display: none; }
+  .slips { display: grid; grid-template-columns: 1fr 1fr; }
+  .slip {
+    display: grid;
+    grid-template-columns: 24mm 1fr;
+    gap: 3mm;
+    align-items: center;
+    height: 55mm;
+    padding: 2mm 3mm;
+    border: 1px dashed #777;
+    break-inside: avoid;
+  }
+  .slip svg { display: block; max-width: 100%; margin-inline: auto; }
+  .slip h2 { font-size: 15pt; line-height: 1.15; overflow-wrap: anywhere; }
+  .slip p { margin-top: 1.2mm; }
+  .slip p [lang] { display: block; }
+  .slip .sleeves { stroke: #ccc; }
+  .slip .body { fill: #ccc; }
+  .slip .stripe { stroke: #777; }
+  .slip .sweater text { fill: #000; stroke: none; }
+}

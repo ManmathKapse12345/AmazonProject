@@ -39,3 +39,11 @@ export const instruction = ({ roll, gets, gives, to }) => ({
     to ? `फिर उनका पुराना ${gives} लें। वह रोल ${to} के लिए है।` : 'अगर वे पुराना स्वेटर दें, तो उसे अलग रखें।',
   ],
 });
+
+/**
+ * One slip for each child still to be served, in roll order. It must not say what to hand over:
+ * with few sweaters, every child with nothing to hand over is a child who had none.
+ */
+export const slips = line => handovers(line)
+  .map(({ roll, gets }) => ({ roll, size: gets }))
+  .sort((a, b) => a.roll.localeCompare(b.roll, 'en', { numeric: true }));

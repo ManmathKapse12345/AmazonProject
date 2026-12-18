@@ -1,7 +1,7 @@
 // Run: node --test "src/test/web/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handovers, instruction, late, nextStep, say } from '../../../web/line.js';
+import { handovers, instruction, late, nextStep, say, slips } from '../../../web/line.js';
 
 const line = {
   children: [
@@ -83,4 +83,18 @@ test('a child who had none gets the same words as a child whose old sweater nobo
 
 test('a child marked absent can still be served while their size is in hand', () => {
   assert.deepEqual(late(day), [{ roll: '30', gets: 38, gives: 34, to: null }]); // roll 31 needs a 36, not in hand
+});
+
+test('slips go by roll number and say only the size to receive', () => {
+  // With few sweaters, every child with nothing to hand over is a child who had none,
+  // so a slip must not say what to hand over, and the order must not show the chains.
+  const child = (roll, have, need) => ({ roll, have, need, reusable: have !== null });
+  const line = {
+    children: [child('10', 36, 38), child('7B', 28, 32), child('9', null, 36), child('2', 30, 34), child('41', 26, 30), child('5', 30, 30)],
+    plan: { chains: [{ startSize: 38, bought: true, rolls: ['10', '9'] }, { startSize: 34, bought: true, rolls: ['2', '41'] }, { startSize: 32, bought: true, rolls: ['7B'] }] },
+  };
+  assert.deepEqual(slips(line), [
+    { roll: '2', size: 34 }, { roll: '7B', size: 32 }, { roll: '9', size: 36 }, { roll: '10', size: 38 }, { roll: '41', size: 30 },
+  ]);
+  assert.deepEqual(slips({ ...line, plan: { chains: [] } }), []);
 });
