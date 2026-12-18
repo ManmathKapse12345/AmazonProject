@@ -1,0 +1,129 @@
+# Ek Sweater (एक स्वेटर)
+
+**To warm a six-year-old, buy a sweater for a sixteen-year-old.**
+
+A school can afford a few new sweaters. Ek Sweater tells the teacher which sizes to buy and who passes their old one to whom, so one new sweater can warm a whole line of children, down to one who had none.
+
+**Try it: https://main.d3fsf0cx2pbisr.amplifyapp.com** (no login). Tap "Add one sweater", then "Use my class list" and "Fill with a made-up school".
+
+| One new sweater, five children | What to buy | Line day |
+|---|---|---|
+| <img src="images/first-screen.jpg" width="240" alt="Five children of different heights, each in a sweater that fits, after one size 40 was bought"> | <img src="images/buy-list.jpg" width="240" alt="Buy list: one size 40, two size 38 and two size 36, with the line each new sweater starts"> | <img src="images/line-day.jpg" width="240" alt="Line day screen: Roll 17 gets the 40, with buttons for done, old one torn, and absent, in English and Hindi"> |
+
+Built for Winter Hacks (WeMakeDevs x AWS), 17 to 20 December 2026.
+
+## The problem
+
+Uniform money can arrive after winter does. On 1 December 2026 it had not reached the families of 36,395 of the 2,99,242 pupils in Budaun's council schools, [Amar Ujala reported](https://www.amarujala.com/uttar-pradesh/budaun/winter-sets-in-over-36000-schoolchildren-lack-sweaters-badaun-news-c-123-1-sbly1001-178844-2026-12-01). That counts money not paid, not children without sweaters.
+
+A teacher who can buy five sweaters has a hard question: which sizes, and who gets what? Giving each one to a child with none helps five children. But in a school where everyone wears the same sweater, an older child's outgrown one fits someone younger:
+
+```
+NEW 40 -> Roll 52 -> 36 -> Roll 14 -> 32 -> Roll 31 -> 28 -> Roll 22 -> 24 -> Roll 8 (had none)
+```
+
+The best sizes depend on every child at once, and one absent child or torn sweater changes the answer for everyone after them.
+
+## How it works
+
+1. **Class list.** For each roll number, the teacher taps the size on the sweater and how it fits. No names, no photos.
+2. **Buy list.** The teacher enters how many sweaters they can buy. The app picks the sizes and shows who passes to whom.
+3. **Line day.** One instruction at a time, in English and Hindi. If a child is absent, or an old sweater is torn, one tap works out the rest of the line again.
+4. **Slips.** A printable slip for each child.
+
+**Privacy.** Line day and the slips use the same words for every child, so they never say who had none. The list is deleted after 30 days, or at once with "Delete this list".
+
+## Does it help?
+
+We simulated 1,000 **made-up** schools of 300 children, using the app's own planner. This is not real school data. With 5 new sweaters, the table shows children who end up with one that fits, and in brackets how many of those had no usable sweater:
+
+| On the day | New sweaters straight to children with none | Buy the biggest, pass down carefully by hand | Our plan, never repaired | **Ek Sweater** |
+|---|---|---|---|---|
+| Nothing goes wrong | 5 (5) | 35.2 (0.8) | 40.8 (5) | **40.8 (5)** |
+| 25% absent | 5 (5) | 28.0 (1.1) | 13.5 (0.5) | **36.1 (4.8)** |
+| 25% absent, 10% torn | 5 (5) | 20.6 (1.1) | 11.0 (0.2) | **26.8 (2.5)** |
+
+**Where it wins.** Repairing the line matters most. With a quarter of the children absent, a fixed plan falls from 41 children to 14. Ek Sweater still fits 36.
+
+**Where it loses.**
+- If the only goal is children with none, hand them the new sweaters directly. That reaches 5 of them, against 2.5 for Ek Sweater when 1 in 10 old sweaters turns out torn. Those children stand at the end of each line, and no plan can mend a torn sweater. So the app asks the teacher to check for tears while making the list.
+- It does not fit the most children in every class. In the app's 60-child sample, careful hand planning fits 24 and Ek Sweater fits 22, but the hand plan reaches 2 children with none and Ek Sweater reaches 5. The app shows this comparison to the teacher.
+
+Every input is our assumption, listed at the top of [Simulation.java](scripts/Simulation.java). Only the absence rate is close to a published figure: 75.9% of children were present in rural government primary schools in [ASER 2024](https://pib.gov.in/FactsheetDetails.aspx?Id=149118).
+
+## How it is built
+
+```mermaid
+flowchart LR
+  Page["Page<br/>HTML, CSS, JavaScript<br/>AWS Amplify"] --> Api["API Gateway<br/>20 requests a second"]
+  Api --> Fn["AWS Lambda<br/>Java 21, SnapStart"]
+  Fn --> Db[("DynamoDB<br/>one item per line")]
+  Fn --- Core["ChainPlanner and Line<br/>plain Java, no AWS code"]
+```
+
+**The planner.** Each size is a point. Each child is a one-way road from the size they need to the size they hand over, so one sweater's journey is a path. [ChainPlanner](src/main/java/eksweater/core/ChainPlanner.java) finds the best set of paths as a maximum-reward flow, using Bellman-Ford. Children with none come first, then the total fitted, then buying fewer sweaters.
+
+**Repairs.** After every tap, [Line](src/main/java/eksweater/core/Line.java) plans again using only the sweaters in the teacher's hands, and prefers children who were already in the plan.
+
+**Two phones at once.** Each line is one DynamoDB item with a version number, and the version check and the write are a single step. If two people tap at the same moment, one succeeds and the other gets the latest line.
+
+| Choice | Why |
+|---|---|
+| Flow, not "biggest first" | Biggest first misses children with none |
+| One item per line | One write per tap, with no multi-row transaction |
+| No page framework | Three screens do not need one |
+
+## Run it
+
+You need Java 21, Maven and Node.js (we used 24). Run these in Bash:
+
+```bash
+mvn test                                  # planner, line rules and API
+node --test "src/test/web/*.test.mjs"     # page
+mvn -q compile && java -cp target/classes scripts/Simulation.java
+```
+
+Eight database tests are skipped unless DynamoDB Local is running:
+
+```bash
+docker run -d --rm -p 127.0.0.1:8000:8000 amazon/dynamodb-local
+```
+
+To open the page on your computer, run this and go to http://localhost:8080. It uses our live API.
+
+```bash
+python -m http.server 8080 --directory web
+```
+
+<details>
+<summary>Deploy your own copy to AWS</summary>
+
+This needs the AWS CLI, the SAM CLI and an AWS profile. We have done it only in our own account, in Sydney.
+
+1. `sam build`, then `sam deploy --stack-name ek-sweater --resolve-s3 --capabilities CAPABILITY_IAM`. It prints `ApiUrl`.
+2. Put that address in `web/api.js` and `customHttp.yml`.
+3. `bash scripts/deploy-page.sh` publishes the page and prints its address. The script uses a profile named `eksweater` and the Sydney region, so change those if yours differ.
+4. Deploy the API again with `--parameter-overrides "PageOrigins=<page address>"`, so it accepts calls from your page.
+
+</details>
+
+## Tests
+
+There are 65 Java tests and 16 page tests. On 18 December 2026, all 16 page tests and 57 Java tests passed on a fresh copy of this repository. The other 8 need DynamoDB Local. They last passed on 17 December, on the same Java code.
+
+They include 20 threads saving the same line at once, where exactly one must succeed.
+
+## Limits
+
+- **Not used in a real school yet.** No teacher has told us whether families would accept a sweater passed on by a classmate.
+- It works only where everyone wears the same sweater, in even sizes from 20 to 44. One list holds up to 500 children and 50 new sweaters.
+- Anyone with a line's link can open and change it. The link is random and hard to guess, but do not post it.
+- The class list and buy list show the teacher who has none, so keep those screens private.
+- A mistaken tap on line day cannot be undone.
+- The Hindi has not been checked by a Hindi speaker yet.
+
+## AI tools and credits
+
+We used Claude Code (Anthropic) to plan, write and test this project, including the Hindi and this README. The app itself uses no AI.
+
+Font: [Anek Devanagari](https://fonts.google.com/specimen/Anek+Devanagari), from Google Fonts. Libraries: AWS SDK for Java, AWS Lambda Java libraries, Jackson and JUnit.
