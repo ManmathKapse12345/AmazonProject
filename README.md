@@ -53,12 +53,13 @@ Every input is our assumption, listed at the top of [Simulation.java](scripts/Si
 
 ## How it is built
 
-```mermaid
-flowchart LR
-  Page["Page<br/>HTML, CSS, JavaScript<br/>AWS Amplify"] --> Api["API Gateway<br/>20 requests a second"]
-  Api --> Fn["AWS Lambda<br/>Java 21, SnapStart"]
-  Fn --> Db[("DynamoDB<br/>one item per line")]
-  Fn --- Core["ChainPlanner and Line<br/>plain Java, no AWS code"]
+```
+Page            -->  API Gateway    -->  Lambda          -->  DynamoDB
+HTML, CSS, JS        20 requests         Java 21,             one item
+on AWS Amplify       a second            SnapStart            per line
+                                            |
+                                         ChainPlanner and Line
+                                         (plain Java, no AWS code)
 ```
 
 **The planner.** Each size is a point. Each child is a one-way road from the size they need to the size they hand over, so one sweater's journey is a path. [ChainPlanner](src/main/java/eksweater/core/ChainPlanner.java) finds the best set of paths as a maximum-reward flow, using Bellman-Ford. Children with none come first, then the total fitted, then buying fewer sweaters.
