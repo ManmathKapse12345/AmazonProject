@@ -76,6 +76,7 @@ async function send(name, body, message) {
     $('said').textContent = `${reply.error ? 'The line had already moved on.' : message} ${progress()}`;
     show(nextStep(line, last?.to));
     if (!now) $('end').querySelector('h1').focus();
+    else if (name === 'start') $('done').focus(); // the form that had the focus is gone
   } catch (e) {
     $('said').textContent = e.message;
   } finally {
