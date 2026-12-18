@@ -14,13 +14,6 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <svg class="defs" aria-hidden="true">
-    <pattern id="knit" width="6" height="5" patternUnits="userSpaceOnUse">
-      <path class="wool" d="M0 0h6v5H0z"/>
-      <path d="M0 0l3 3.4L6 0" fill="none" stroke="#0a4634" stroke-width="1.1"/>
-    </pattern>
-  </svg>
-
   <header>
     <p><span lang="hi">एक स्वेटर</span> Ek Sweater</p>
   </header>
@@ -33,7 +26,10 @@
 
     <section class="floor" aria-label="Try it">
       <p id="status" role="status">Four sweaters are too small, and Roll 8 has none. You can buy one.</p>
-      <button id="add" type="button">Add one sweater</button>
+      <div class="pair">
+        <button id="add" type="button">Add one sweater</button>
+        <a class="button quiet" href="class.html">Use my class list</a>
+      </div>
       <ol id="steps" aria-label="What happened"></ol>
       <p class="note">Ek Sweater uses roll numbers only, never names.</p>
     </section>

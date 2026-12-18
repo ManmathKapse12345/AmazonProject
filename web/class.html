@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your class list: Ek Sweater</title>
+  <meta name="description" content="List the sweater sizes in your class, and see which few sweaters to buy.">
+  <meta name="theme-color" content="#d9e9ec">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 44 60 76'%3E%3Cpath d='M33 62 24 101M67 62 76 101' stroke='%230e5a43' stroke-width='14' stroke-linecap='round'/%3E%3Cpath fill='%230e5a43' d='M31 55 42 51 50 66 58 51 69 55 73 116H27Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="class.js"></script>
+</head>
+<body>
+  <header>
+    <p><a href="./"><span lang="hi">एक स्वेटर</span> Ek Sweater</a></p>
+  </header>
+
+  <main>
+    <div class="wall">
+      <h1 class="task">Your class list</h1>
+      <p>Two taps for each child. Use roll numbers only, never names.</p>
+      <p id="said" role="status"></p>
+
+      <form id="child">
+        <label for="roll">Roll number</label>
+        <input id="roll" autocomplete="off" maxlength="12" value="1">
+        <fieldset id="now">
+          <legend>Size on their sweater now</legend>
+        </fieldset>
+        <fieldset id="fit" disabled>
+          <legend>How does it fit?</legend>
+        </fieldset>
+      </form>
+
+      <details>
+        <summary>Paste from a spreadsheet</summary>
+        <label for="rows">One child on each line: roll, size now, size needed. Write none if they have no sweater.</label>
+        <textarea id="rows" rows="5" spellcheck="false" placeholder="52, 36, 40&#10;8, none, 24"></textarea>
+        <button id="paste" type="button">Add these children</button>
+      </details>
+
+      <button id="fill" class="quiet" type="button">Fill with a made-up school</button>
+
+      <section id="listed" hidden aria-labelledby="count">
+        <p id="sample" class="sample" hidden>Sample school (made up)</p>
+        <h2 id="count" tabindex="-1"></h2>
+        <ul id="list"></ul>
+        <button id="delete" class="quiet" type="button">Delete this list</button>
+      </section>
+    </div>
+
+    <section class="floor" aria-labelledby="buying">
+      <h2 id="buying">What to buy</h2>
+      <form id="buy" novalidate>
+        <label for="budget">How many sweaters can you buy?</label>
+        <input id="budget" type="number" inputmode="numeric" min="1" max="50" value="5">
+        <button>Show what to buy</button>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="plan" hidden>
+        <ul id="shop" aria-label="Sweaters to buy"></ul>
+        <h3>Who passes to whom</h3>
+        <div id="chains"></div>
+        <h3>Could you do this without the app?</h3>
+        <table>
+          <thead><tr><td></td><th scope="col">Children fitted</th><th scope="col">Of these, had none</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">This plan</th><td id="ours"></td><td id="oursNone"></td></tr>
+            <tr><th scope="row">Buy the biggest sizes, pass down carefully</th><td id="theirs"></td><td id="theirsNone"></td></tr>
+          </tbody>
+        </table>
+        <p id="verdict"></p>
+      </div>
+      <p class="note">When you tap Show what to buy, the sizes and roll numbers are saved online. They are deleted after 30 days, or when you tap Delete this list.</p>
+    </section>
+  </main>
+  <noscript>Ek Sweater needs JavaScript to plan a line.</noscript>
+</body>
+</html>

@@ -1,6 +1,6 @@
+import { createLine, deleteLine, wake } from './api.js';
 import { handovers, say } from './line.js';
-
-const API = 'https://j9y4zbc9of.execute-api.ap-southeast-2.amazonaws.com';
+import { scale, sweater } from './sweater.js';
 
 const SAMPLE = [
   { roll: '52', have: 36, need: 40, reusable: true },
@@ -16,18 +16,11 @@ const LOOKS = [
 
 const NECK = 50; // in drawing units: sweaters hang from here
 const TALL = 190;
-const scale = size => 1 - (40 - size) / 40;
 const list = document.getElementById('children');
 const steps = document.getElementById('steps');
 const status = document.getElementById('status');
 const button = document.getElementById('add');
 let busy = false;
-
-const sweater = size => `
-  <path class="sleeves" d="M33 62 23 100M67 62 77 100"/>
-  <path class="body" d="M31 55 42 51 50 67 58 51 69 55 73 116H27Z"/>
-  <path class="stripe" d="M41 50 50 67 59 50M27 110H73"/>
-  <text x="50" y="97">${size}</text>`;
 
 function draw(i, wears) {
   const { roll, need } = SAMPLE[i];
@@ -65,26 +58,6 @@ function reset() {
   SAMPLE.forEach((child, i) => draw(i, child.have));
 }
 
-async function plan(children, budget) {
-  let reply;
-  try {
-    reply = await fetch(`${API}/lines`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ children, budget }),
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch {
-    throw new Error('Could not reach the planner. Check your internet, then tap again.');
-  }
-  const { error, token, line } = await reply.json().catch(() => ({}));
-  if (!line) {
-    throw new Error(error ?? 'The planner is busy. Wait a moment, then tap again.');
-  }
-  fetch(`${API}/lines/${token}`, { method: 'DELETE' }).catch(() => {}); // a sample line is not kept
-  return line;
-}
-
 /** Where a loose sweater must be drawn to hang from the neck of child i. */
 function neckOf(i, size) {
   const box = list.children[i].querySelector('svg').getBoundingClientRect();
@@ -118,7 +91,8 @@ async function add() {
   reset();
   status.textContent = 'Working out which size to buy.';
   try {
-    const line = await plan(SAMPLE, 1);
+    const { line, token } = await createLine(SAMPLE, 1);
+    deleteLine(token).catch(() => {}); // a sample line is not kept
     const moves = handovers(line);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     status.textContent = `Buy a size ${line.plan.buy[0]}.`;
@@ -150,4 +124,4 @@ async function add() {
 
 reset();
 button.addEventListener('click', add);
-fetch(`${API}/lines/wake`).catch(() => {}); // answers 404, but starts the API before the first tap
+wake();

@@ -12,6 +12,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
 
 body {
   min-height: 100svh;
@@ -23,13 +24,15 @@ body {
   font: 500 1.125rem/1.45 'Anek Devanagari', 'Nirmala UI', system-ui, sans-serif;
 }
 
-header, h1, .sample, .floor > * {
+header, h1, .sample, .wall, .floor > * {
   width: min(100% - 2rem, 60rem);
   margin-inline: auto;
 }
 
 header { padding-block: 1rem .25rem; font-weight: 700; }
 header span { margin-right: .4rem; }
+a { color: inherit; }
+header a { text-decoration: none; }
 
 main { flex: 1; display: flex; flex-direction: column; }
 
@@ -105,7 +108,7 @@ h1 span { white-space: nowrap; }
 .floor { flex: 1; padding-bottom: 2rem; background: var(--floor); color: var(--cloth); }
 #status { min-height: 5.8em; padding-block: .5rem; text-wrap: pretty; }
 
-button {
+button, .button {
   display: block;
   min-height: 3.5rem;
   padding: .5rem 1.75rem;
@@ -119,8 +122,11 @@ button {
   cursor: pointer;
 }
 button:hover { background: #ffc94f; }
+.quiet { background: none; border: 2px solid; color: inherit; text-align: center; text-decoration: none; }
+.quiet:hover { background: #0001; }
 button[aria-disabled] { opacity: .6; cursor: progress; }
-button:focus-visible { outline: 3px solid var(--cloth); outline-offset: 3px; }
+:focus-visible { outline: 3px solid currentcolor; outline-offset: 3px; }
+.floor :focus-visible { outline-color: var(--cloth); }
 
 #steps { padding-left: 1.4rem; }
 #steps:not(:empty) { margin-top: 1.5rem; }
@@ -129,8 +135,84 @@ button:focus-visible { outline: 3px solid var(--cloth); outline-offset: 3px; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .defs { position: absolute; width: 0; height: 0; }
 
+
+.pair { display: flex; gap: .75rem; }
+.pair > * { flex: 1; display: grid; place-content: center; padding-inline: .5rem; font-size: 1.2rem; line-height: 1.15; }
+
+/* Class list: the same wall to write on, and the same floor for the answer. */
+.wall { padding-bottom: 2.5rem; }
+.wall > * { max-width: 34rem; }
+.wall > * + *, .wall + .floor > * + *, #plan > * + * { margin-top: 1.25rem; }
+.task { flex: none; width: auto; margin-inline: 0; padding-block: .5rem 0; font-size: clamp(2.1rem, 9vw, 3.2rem); }
+h2 { font-size: 1.6rem; font-weight: 800; font-stretch: 88%; line-height: 1.15; }
+#count { scroll-margin-top: 3.5rem; }
+h3 { font-size: 1.25rem; font-weight: 700; }
+.floor > h2 { padding-top: 1.75rem; }
+
+input:not([type=radio]), textarea {
+  min-height: 3.25rem;
+  padding: .4rem .75rem;
+  border: 2px solid var(--paint);
+  border-radius: .4rem;
+  background: var(--cloth);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.25rem;
+}
+#roll, #budget { display: block; width: 9rem; font-weight: 700; }
+#buy button { margin-top: .9rem; }
+textarea { width: 100%; margin-block: .5rem .75rem; }
+
+fieldset { display: grid; gap: .5rem; min-width: 0; margin-top: 1.1rem; padding: 0; border: 0; }
+legend { padding: 0 0 .35rem; }
+#now, #fit.sizes { grid-template-columns: repeat(5, 1fr); }
+#fit { grid-template-columns: 1fr 1fr; }
+#fit:disabled { opacity: .45; }
+#fit button { min-height: 3.25rem; padding-inline: .25rem; font-size: 1.15rem; }
+#now label { position: relative; display: grid; cursor: pointer; }
+#now .wide { grid-column: span 2; }
+#now input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+#now span {
+  display: grid;
+  place-content: center;
+  min-height: 3.25rem;
+  border: 2px solid var(--paint);
+  border-radius: .4rem;
+  background: var(--cloth);
+  font-weight: 700;
+}
+#now :checked + span { background: var(--paint); color: var(--cloth); }
+#now :focus-visible + span { outline: 3px solid var(--paint); outline-offset: 2px; }
+
+#said { position: sticky; top: 0; z-index: 1; min-height: 2.2em; margin-top: 0; padding-block: .4rem; background: var(--wall); font-weight: 700; }
+#said + form { margin-top: 0; }
+summary { min-height: 2.75rem; font-weight: 700; cursor: pointer; }
+#listed .sample { width: auto; }
+
+#list { max-height: 26rem; overflow-y: auto; margin-block: .75rem 1rem; padding: 0; list-style: none; border-block: 2px solid; }
+#list li { display: grid; grid-template-columns: 5rem 1fr auto; gap: .5rem; align-items: center; padding-block: .3rem; }
+#list li + li { border-top: 1px solid #1c3a8640; }
+#list button { min-height: 2.75rem; padding: .25rem .75rem; border: 0; font-size: 1rem; text-decoration: underline; }
+
+#shop { display: flex; flex-wrap: wrap; gap: .75rem; padding: 0; list-style: none; font-size: 1rem; }
+#shop li { display: grid; justify-items: center; align-content: end; }
+#shop svg, .chain svg { display: block; }
+
+/* Each chain is a washing line: the sweaters hang in the order they are handed over. */
+.chain { margin: .9rem 0 0; }
+.chain ol { display: flex; flex-wrap: wrap; row-gap: 1rem; margin-top: .4rem; padding: 0; list-style: none; }
+.chain li { display: grid; justify-items: center; align-content: space-between; min-width: 5.2rem; border-top: 3px solid var(--dado); font-size: 1rem; }
+
+table { width: 100%; max-width: 34rem; border-collapse: collapse; }
+th, td { padding: .5rem .5rem .5rem 0; border-bottom: 1px solid #fbfdff55; text-align: left; vertical-align: bottom; }
+thead th { font-weight: 500; line-height: 1.2; }
+tbody th { font-weight: 700; line-height: 1.2; }
+tbody td { font-size: 1.5rem; font-weight: 800; }
+.floor > p { padding-right: max(0rem, min(100%, 60rem) - 38rem); }
+#plan > p { max-width: 38rem; }
+
 @media (min-width: 45rem) {
   h1 { flex: none; }
   #status { min-height: 3.6em; }
-  .floor > button { width: fit-content; margin-inline: max(1rem, (100% - 60rem) / 2) auto; }
+  .pair > * { flex: none; padding-inline: 1.75rem; }
 }
