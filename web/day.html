@@ -53,14 +53,15 @@
     <section class="floor" aria-label="What happened">
       <div id="answers" hidden>
         <button id="done" type="button">Done <span lang="hi">हो गया</span></button>
-        <button id="torn" class="quiet" type="button">Done, but the old one is torn <span lang="hi">हो गया, पर पुराना फटा है</span></button>
-        <button id="absent" class="quiet" type="button">Absent, or it does not fit <span lang="hi">अनुपस्थित, या फ़िट नहीं</span></button>
+        <button id="torn" class="quiet" type="button">Done, but the old one is torn or kept <span lang="hi">हो गया, पर पुराना फटा है या रख लिया</span></button>
+        <button id="absent" class="quiet" type="button">Skip: absent, or it does not fit <span lang="hi">छोड़ें: अनुपस्थित, या फ़िट नहीं</span></button>
       </div>
       <div id="late" hidden>
-        <h2>Marked absent</h2>
-        <p>You are holding a sweater in their size. Tap if they are here now.</p>
+        <h2>Skipped</h2>
+        <p>You are holding a sweater in their size. Tap if they can take it now.</p>
         <div id="lateRolls"></div>
       </div>
+      <button id="share" class="quiet" type="button" hidden>Share with a second phone <span>Anyone with the link can change the line</span></button>
       <button id="print" class="quiet" type="button" hidden>Print slips for the children</button>
       <p class="note"><a href="class.html">Back to your class list</a></p>
     </section>
@@ -72,7 +73,7 @@
       <div class="size"></div>
       <div>
         <h2>Roll <span lang="hi">रोल</span> <span class="roll"></span></h2>
-        <p>You get a school sweater, size <span class="number"></span>. <span lang="hi">आपको <span class="number"></span> नंबर का स्कूल स्वेटर मिलेगा।</span></p>
+        <p>You may get a school sweater, size <span class="number"></span>. <span lang="hi">आपको <span class="number"></span> नंबर का स्कूल स्वेटर मिल सकता है।</span></p>
         <p>Wash it before you wear it. <span lang="hi">पहनने से पहले इसे धो लें।</span></p>
         <p>Bring your old one, if you have one. Give it only after you get yours. <span lang="hi">पुराना स्वेटर हो तो साथ लाएँ। अपना स्वेटर मिलने के बाद ही उसे दें।</span></p>
       </div>
