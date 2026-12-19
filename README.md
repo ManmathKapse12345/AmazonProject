@@ -18,6 +18,8 @@ Built for Winter Hacks (WeMakeDevs x AWS), 17 to 20 December 2026.
 
 Uniform money can arrive after winter does. On 1 December 2026 it had not reached the families of 36,395 of the 2,99,242 pupils in Budaun's council schools, [Amar Ujala reported](https://www.amarujala.com/uttar-pradesh/budaun/winter-sets-in-over-36000-schoolchildren-lack-sweaters-badaun-news-c-123-1-sbly1001-178844-2026-12-01). That counts money not paid, not children without sweaters. In a [Sona News TV report](https://www.youtube.com/watch?v=4eTWlyhhlCI) from Jharkhand on 12 December 2026, Class 6 students said they could not buy sweaters because the money had not come.
 
+Some teachers already step in. In Mandi, Himachal Pradesh, a contract teacher used their own salary to buy warm shoes and socks for all 14 students, [NewzRadar reported](https://thenewzradar.com/himachal-pradesh/mandi/himachal-govt-contractual-school-teacher-uses-modest-salary-to-shield-students-from-winter-chill/) in January 2025.
+
 We found no count of children who come in outgrown sweaters, and we have not spoken to a teacher yet. Those are the biggest open questions here.
 
 A teacher who can buy five sweaters has a hard question: which sizes, and who gets what? Giving each one to a child with none helps five children. But in a school where everyone wears the same sweater, an older child's outgrown one fits someone younger:
