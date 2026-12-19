@@ -6,6 +6,8 @@ A school can afford a few new sweaters. Ek Sweater tells the teacher which sizes
 
 Giving the six-year-old a new sweater is safer for that child. The line also gets a better fit to the children in between.
 
+**Watch the demo (2:43): https://youtu.be/3PG5VPESoEI**
+
 **Try it: https://main.d3fsf0cx2pbisr.amplifyapp.com** (no login). Tap "Add one sweater", then "Use my class list" and "Fill with a made-up school".
 
 | One new sweater, five children | What to buy | Line day |
@@ -136,6 +138,6 @@ They include 20 threads saving the same line at once, where exactly one must suc
 
 ## AI tools and credits
 
-We used Claude Code (Anthropic) to plan, write and test this project, including the Hindi and this README. The app itself uses no AI.
+We used Claude Code (Anthropic) to plan, write and test this project, including the Hindi, this README, and the screen recordings and captions in the demo video. The voice in the video is an AI voice, made with vidIQ. The app itself uses no AI.
 
 Font: [Anek Devanagari](https://fonts.google.com/specimen/Anek+Devanagari), from Google Fonts (SIL Open Font License). Libraries: AWS SDK for Java, AWS Lambda Java libraries and Jackson (Apache License 2.0), and JUnit (Eclipse Public License 2.0).
